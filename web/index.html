@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bilkent Scheduler — Haftalık ders programı</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><img src="mark.svg" width="34" height="34" alt="" />Bilkent Scheduler</div>
+      <label class="term"
+        ><i data-icon="calendar"></i
+        ><select aria-label="Dönem" id="term" disabled></select
+        ><i data-icon="down"></i
+      ></label>
+      <nav>
+        <button id="saved" aria-label="Kaydedilenler">
+          <i data-icon="bookmark"></i><span>Kaydedilenler</span><b id="saved-count">0</b>
+        </button>
+        <button class="btn" id="share" aria-label="Paylaş">
+          <i data-icon="link"></i><span>Paylaş</span>
+        </button>
+        <button class="btn black" id="export" aria-label="Dışa aktar">
+          <i data-icon="download"></i><span>Dışa aktar</span><i data-icon="down"></i>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <aside id="side">
+        <div class="line">
+          <h2>Derslerim <b id="count">0</b></h2>
+          <button id="clear" class="sub">Temizle</button
+          ><button id="close-side" aria-label="Kapat"><i data-icon="x"></i></button>
+        </div>
+        <div class="search">
+          <label
+            ><i data-icon="search"></i
+            ><input
+              id="query"
+              type="search"
+              placeholder="Ders kodu veya adı ara"
+              autocomplete="off"
+              aria-label="Ders ara ve ekle"
+              aria-controls="matches"
+            /><kbd>/</kbd></label
+          >
+          <div id="matches" hidden></div>
+        </div>
+        <div id="courses"></div>
+        <section class="preferences">
+          <div class="line">
+            <h2>Tercihler</h2>
+            <button id="reset" class="sub" title="Tercihleri sıfırla">
+              <i data-icon="reset"></i>Sıfırla
+            </button>
+          </div>
+          <div id="prefs"></div>
+          <button id="more" aria-expanded="false">
+            <i data-icon="tune"></i>Diğer ayarlar<i data-icon="down"></i>
+          </button>
+          <div id="extra" hidden></div>
+        </section>
+      </aside>
+      <div id="shade" hidden></div>
+      <section class="board">
+        <div class="heading">
+          <div>
+            <div class="view-title">
+              <h1>Haftalık program</h1>
+              <button id="switch-view" aria-controls="agenda calendar" aria-pressed="false"></button>
+            </div>
+            <div id="summary" aria-live="polite"></div>
+          </div>
+          <button class="btn" id="mobile-menu"><i data-icon="tune"></i>Dersler ve tercihler</button>
+          <div class="navigate">
+            <button
+              class="btn"
+              id="expand"
+              aria-pressed="false"
+              aria-label="Çizelgeyi genişlet"
+              title="Çizelgeyi genişlet"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6" />
+              </svg>
+            </button>
+            <div class="pager">
+              <button aria-label="Önceki program" id="previous"><i data-icon="left"></i></button>
+              <button id="page" aria-label="Program seç"></button>
+              <button aria-label="Sonraki program" id="next"><i data-icon="right"></i></button>
+            </div>
+            <button class="btn" id="save" aria-label="Programı kaydet" title="Programı kaydet">
+              <i data-icon="bookmark"></i>
+            </button>
+          </div>
+        </div>
+        <div id="notice" hidden></div>
+        <div class="calendar-box"><div id="calendar"></div></div>
+        <div id="agenda"></div>
+        <div class="below">
+          <span><i data-icon="pointer"></i>Uygun olmadığın saatleri seçerek kapat.</span>
+          <button id="unblock" hidden>Engelleri kaldır</button>
+          <button id="source" title="Veri kaynağı ve güncelleme">
+            <i data-icon="refresh"></i>STARS
+          </button>
+        </div>
+      </section>
+    </main>
+    <dialog id="dialog">
+      <div class="dialog-title">
+        <h2 id="dialog-h"></h2>
+        <button id="close" aria-label="Kapat"><i data-icon="x"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
