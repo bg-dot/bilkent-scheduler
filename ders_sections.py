@@ -11,35 +11,41 @@ from selenium.webdriver.chrome.options import Options
 
 
 from datetime import datetime
-import requests
 import time
 
 HAFTA_SIRASI = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
 def gun_hesaplama(num):
-    return HAFTA_SIRASI[num - 1] if 1 <= num <= 5 else "Bilinmeyen Gün"
+    return HAFTA_SIRASI[num - 1] if 1 <= num <= len(HAFTA_SIRASI) else "Bilinmeyen Gün"
+
+def donem_kodu(donem, yil, ay):
+    """STARS dönem kodu, akademik yılın BAŞLADIĞI yılı kullanır:
+    2026 Fall = 20261, 2027 Spring = 20262, 2027 Summer = 20263."""
+    if donem == 1:    # Fall: Temmuz-Aralık bu yılın, Ocak-Şubat geçen yılın Fall'u
+        baslangic = yil if ay >= 7 else yil - 1
+    elif donem == 2:  # Spring: Aralık'ta gelecek Spring (bu yıl), diğer aylarda geçen yıl
+        baslangic = yil if ay == 12 else yil - 1
+    else:             # Summer: her zaman geçen yıl başlayan akademik yılın yazı
+        baslangic = yil - 1
+    return f"{baslangic}{donem}"
 
 def kullanicidan_donem_secimi():
-    yil = datetime.now().year
-    ay = datetime.now().month
+    simdi = datetime.now()
+    yil, ay = simdi.year, simdi.month
 
     if 3 <= ay <= 6:
-        print("Lütfen Bakmak İstediğiniz Dönemi Seçiniz: \n[1]-Spring\n[2]-Summer")
-        secim = input("Seçim: ")
-        yil -= 1
-        return (2 if secim == "1" else 3, yil)
-
-    elif 6 < ay <= 11:
-        print("Lütfen Bakmak İstediğiniz Dönemi Seçiniz: \n[1]-Summer\n[2]-Fall")
-        secim = input("Seçim: ")
-        return (3 if secim == "1" else 1, yil)
-
+        secenekler = [(2, "Spring"), (3, "Summer")]
+    elif 7 <= ay <= 11:
+        secenekler = [(3, "Summer"), (1, "Fall")]
     else:
-        print("Lütfen Bakmak İstediğiniz Dönemi Seçiniz: \n[1]-Fall\n[2]-Spring")
-        secim = input("Seçim: ")
-        if secim == "1" and ay < 3:
-            yil -= 1
-        return (1 if secim == "1" else 2, yil)
+        secenekler = [(1, "Fall"), (2, "Spring")]
+
+    print("Lütfen Bakmak İstediğiniz Dönemi Seçiniz:")
+    for i, (_, ad) in enumerate(secenekler, 1):
+        print(f"[{i}]-{ad}")
+    secim = input("Seçim: ").strip()
+    donem = secenekler[0][0] if secim == "1" else secenekler[1][0]
+    return donem_kodu(donem, yil, ay)
 
 def dersi_sec_ve_saatleri_getir(browser, course_code, lesson_code, semester_code):
     ders_bulundu = False
@@ -59,14 +65,19 @@ def dersi_sec_ve_saatleri_getir(browser, course_code, lesson_code, semester_code
             for i, _ in enumerate(sections, start=1):
                 syllabus_url = f"https://stars.bilkent.edu.tr/syllabus/view/{course_code}/{lesson_code[-3:]}/{semester_code}?section={i}"
                 browser.get(syllabus_url)
-                parser = BeautifulSoup(requests.get(syllabus_url).content, "html.parser")
+                # Selenium'un zaten yüklediği sayfayı kullan; aynı sayfayı requests ile ikinci kez çekme.
+                parser = BeautifulSoup(browser.page_source, "html.parser")
 
                 try:
                     instructor = browser.find_element(By.XPATH, "/html/body/div/table/tbody/tr[1]/td/div[6]").text
                 except:
                     instructor = "Bilinmiyor"
 
-                lecture_hours = parser.find("div", class_="RollOverTable").find("tbody").find_all("tr")
+                tablo = parser.find("div", class_="RollOverTable")
+                if tablo is None or tablo.find("tbody") is None:
+                    print(f"Section {i} için ders saatleri okunamadı, atlanıyor.")
+                    continue
+                lecture_hours = tablo.find("tbody").find_all("tr")
                 section_schedule = []
 
                 for row in lecture_hours[:14]:
@@ -80,6 +91,7 @@ def dersi_sec_ve_saatleri_getir(browser, course_code, lesson_code, semester_code
                             section_schedule.append({gun_hesaplama(gun_info): (event, saat_info)})
 
                 dersin_sections.append({
+                    "course": lesson_code,
                     "section": i,
                     "instructor": instructor,
                     "times": section_schedule

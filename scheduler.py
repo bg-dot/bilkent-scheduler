@@ -8,12 +8,13 @@ class Scheduler:
     def __init__(self, programad):
         self.programad = programad
         self.dongu = True
-        self.tum_dersler = [] 
+        self.tum_dersler = []
+        self.semester_code = None  # Dönem bir kez seçilir; farklı dönemlerin dersleri karışmasın.
 
     def program(self):
-        semest_number, yil = ders_sections.kullanicidan_donem_secimi()
-        semester_code = f"{yil}{semest_number}"
-        yeni_ders = ders_sections.main(semester_code)
+        if self.semester_code is None:
+            self.semester_code = ders_sections.kullanicidan_donem_secimi()
+        yeni_ders = ders_sections.main(self.semester_code)
         if yeni_ders:
             self.tum_dersler.append(yeni_ders)
             print("\nDersiniz Başarıyla Eklendi...\n")
@@ -23,10 +24,12 @@ class Scheduler:
 
 
     def uygun_programlari_olustur(self):
-        all_combinations = list(product(*self.tum_dersler))
-        uygun_programlar = []
+        if not self.tum_dersler:
+            print("Henüz ders eklemediniz. Önce [1]-Ders Ekle ile ders ekleyin.")
+            return
 
-        for kombinasyon in all_combinations:
+        uygun_programlar = []
+        for kombinasyon in product(*self.tum_dersler):
             if not self.cakisma_var_mi(kombinasyon):
                 uygun_programlar.append(kombinasyon)
 
@@ -34,7 +37,7 @@ class Scheduler:
         for i, program in enumerate(uygun_programlar, 1):
             print(f"\n--- Program {i} ---")
             for ders in program:
-                print(f"Section {ders['section']} ({ders['instructor']})")
+                print(f"{ders.get('course', '?')} - Section {ders['section']} ({ders['instructor']})")
                 for saat in ders["times"]:
                     print(" ", saat)
 
